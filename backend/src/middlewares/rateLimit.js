@@ -1,0 +1,35 @@
+import { rateLimit } from "express-rate-limit";
+
+const tooMany = (message) => ({
+  error: { code: "TOO_MANY_REQUESTS", message },
+});
+
+const defaults = {
+  standardHeaders: true,
+  legacyHeaders: false,
+};
+
+// Limite geral da API (o health check fica de fora, o Render o consulta direto)
+export const globalLimiter = rateLimit({
+  ...defaults,
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  skip: (req) => req.path === "/health",
+  message: tooMany("Muitas requisições. Tente novamente mais tarde."),
+});
+
+// Mais restrito: só tentativas de login que falharam contam
+export const loginLimiter = rateLimit({
+  ...defaults,
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: tooMany("Muitas tentativas de login. Tente novamente em alguns minutos."),
+});
+
+export const registerLimiter = rateLimit({
+  ...defaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: tooMany("Muitos cadastros. Tente novamente mais tarde."),
+});

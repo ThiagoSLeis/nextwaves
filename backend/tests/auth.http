@@ -1,0 +1,21 @@
+### Cadastro
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Thiago",
+  "username": "thiago.dev",
+  "email": "thiago@email.com",
+  "password": "senha_segura"
+}
+
+### Login
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{ "email": "thiago@email.com", "password": "senha_segura" }
+
+### Usuário autenticado
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
