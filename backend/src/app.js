@@ -3,8 +3,8 @@ import express from "express";
 import helmet from "helmet";
 
 import env from "./config/env.js";
-import { errorHandler, notFound } from "./middlewares/error-handler.js";
-import { globalLimiter } from "./middlewares/rate-limit.js";
+import { errorHandler, notFound } from "./middlewares/errorHandler.js";
+import { globalLimiter } from "./middlewares/rateLimit.js";
 import routes from "./routes/index.js";
 
 const app = express();
