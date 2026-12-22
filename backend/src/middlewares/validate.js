@@ -1,5 +1,18 @@
 import { AppError } from "../utils/appError.js";
 
+function toDetails(issues) {
+  return issues.flatMap((issue) => {
+    // .strict(): um item por campo não permitido, com o nome do campo
+    if (issue.code === "unrecognized_keys") {
+      return issue.keys.map((key) => ({
+        field: [...issue.path, key].join("."),
+        message: "Campo não permitido.",
+      }));
+    }
+    return [{ field: issue.path.join("."), message: issue.message }];
+  });
+}
+
 /**
  * validate({ body, params, query })
  * Cada parte é opcional. Os dados validados e normalizados ficam em
@@ -20,12 +33,7 @@ export function validate(schemas) {
       if (result.success) {
         valid[part] = result.data;
       } else {
-        details.push(
-          ...result.error.issues.map((issue) => ({
-            field: issue.path.join("."),
-            message: issue.message,
-          }))
-        );
+        details.push(...toDetails(result.error.issues));
       }
     }
 

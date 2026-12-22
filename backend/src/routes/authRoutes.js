@@ -8,12 +8,6 @@ import { loginSchema, registerSchema } from "../validators/authSchemas.js";
 
 const router = Router();
 
-// Respostas de autenticação carregam dados sensíveis: nunca devem ser cacheadas
-router.use((req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  next();
-});
-
 router.post(
   "/register",
   registerLimiter,
