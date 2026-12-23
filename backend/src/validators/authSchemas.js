@@ -42,5 +42,7 @@ export const loginSchema = z.object({
   password: z
     .string({ message: "Informe a senha." })
     .min(1, "Informe a senha.")
-    .max(128, "Senha inválida."),
+    .refine(
+      (v) => Buffer.byteLength(v) <= 72, "Senha inválida."
+    ),
 });
