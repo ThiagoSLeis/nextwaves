@@ -16,8 +16,13 @@ const publicUserFields = { id: true, name: true, username: true, email: true };
 const EMAIL_TAKEN = "Este email já está cadastrado.";
 const USERNAME_TAKEN = "Este username já está em uso.";
 
+// Foi aplicado um operador ternário para poder a validação de email e username de forma dinâmica
 const conflict = (field, message) =>
-  new AppError(409, "EMAIL_ALREADY_EXISTS", message, [{ field, message }]);
+  new AppError(
+    409,
+    field === "username" ? "USERNAME_ALREADY_EXISTS" : "EMAIL_ALREADY_EXISTS",
+    message,
+    [{ field, message }]);
 
 export async function register({ name, username, email, password }) {
   // Verificação amigável (evita gastar bcrypt à toa)...
