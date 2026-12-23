@@ -10,7 +10,8 @@ const email = z
 // Opcional: ausente ou string vazia = não informado.
 // Salvo em minúsculas para "Thiago" e "thiago" não virarem contas diferentes.
 const username = z.preprocess(
-  (value) => (value === "" ? undefined : value),
+  // Operador ternário dentro da arrow function para poder transformar string vazia em undefined e não barrar registro caso o user digite espaços em branco.
+  (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
   z
     .string({ message: "Username inválido." })
     .trim()
