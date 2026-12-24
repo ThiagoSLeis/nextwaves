@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const email = z
@@ -8,10 +9,11 @@ const email = z
   .email("Email inválido.");
 
 // Opcional: ausente ou string vazia = não informado.
-// Salvo em minúsculas para "Thiago" e "thiago" não virarem contas diferentes.
 const username = z.preprocess(
-  // Operador ternário dentro da arrow function para poder transformar string vazia em undefined e não barrar registro caso o user digite espaços em branco.
-  (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+  (value) =>
+    typeof value === "string" && value.trim() === ""
+      ? undefined
+      : value,
   z
     .string({ message: "Username inválido." })
     .trim()
@@ -33,16 +35,15 @@ export const registerSchema = z.object({
   password: z
     .string({ message: "Informe a senha." })
     .superRefine((value, ctx) => {
-      // Não executa os demais requisitos se a senha estiver vazia
       if (value.length === 0) {
-        ctx.addIssue ({
+        ctx.addIssue({
           code: "custom",
           message: "Informe a senha.",
         });
 
         return;
       }
-      
+
       const requirements = [
         {
           condition: value.length >= 8,
@@ -54,7 +55,7 @@ export const registerSchema = z.object({
         },
         {
           condition: /[A-Z]/.test(value),
-          message: "A senha precisa conter pelo menos uma letra maiúscula.", 
+          message: "A senha precisa conter pelo menos uma letra maiúscula.",
         },
         {
           condition: /[0-9]/.test(value),
@@ -70,7 +71,7 @@ export const registerSchema = z.object({
         },
       ];
 
-      for (const requirement of requirements){
+      for (const requirement of requirements) {
         if (!requirement.condition) {
           ctx.addIssue({
             code: "custom",
@@ -79,7 +80,7 @@ export const registerSchema = z.object({
         }
       }
     }),
-  });
+});
 
 export const loginSchema = z.object({
   email,
@@ -87,6 +88,21 @@ export const loginSchema = z.object({
     .string({ message: "Informe a senha." })
     .min(1, "Informe a senha.")
     .refine(
-      (v) => Buffer.byteLength(v) <= 72, "Senha inválida."
+      (v) => Buffer.byteLength(v) <= 72,
+      "Senha inválida."
     ),
+});
+
+// Validação do token recebido na confirmação de email.
+export const verifyEmailSchema = z.object({
+  token: z
+    .string({ message: "Informe o token de confirmação." })
+    .trim()
+    .min(1, "Token inválido.")
+    .max(256, "Token inválido."),
+});
+
+// Validação do email para solicitar um novo link.
+export const resendVerificationSchema = z.object({
+  email,
 });

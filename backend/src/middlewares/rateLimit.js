@@ -1,3 +1,4 @@
+
 import { rateLimit } from "express-rate-limit";
 
 const tooMany = (message) => ({
@@ -9,7 +10,7 @@ const defaults = {
   legacyHeaders: false,
 };
 
-// Limite geral da API (o health check fica de fora, o Render o consulta direto)
+// Limite geral da API (o health check fica de fora)
 export const globalLimiter = rateLimit({
   ...defaults,
   windowMs: 15 * 60 * 1000,
@@ -32,4 +33,20 @@ export const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
   message: tooMany("Muitos cadastros. Tente novamente mais tarde."),
+});
+
+// Limita tentativas de confirmação de email
+export const verifyEmailLimiter = rateLimit({
+  ...defaults,
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: tooMany("Muitas tentativas de confirmação. Tente novamente mais tarde."),
+});
+
+// Limita solicitações de reenvio de email
+export const resendVerificationLimiter = rateLimit({
+  ...defaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: tooMany("Muitas solicitações de reenvio. Tente novamente mais tarde."),
 });
