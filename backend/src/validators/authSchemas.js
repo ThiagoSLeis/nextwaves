@@ -32,10 +32,54 @@ export const registerSchema = z.object({
   email,
   password: z
     .string({ message: "Informe a senha." })
-    .min(8, "A senha precisa ter pelo menos 8 caracteres.")
-    // o bcrypt ignora tudo que passa de 72 bytes
-    .refine((v) => Buffer.byteLength(v) <= 72, "A senha é longa demais (máximo de 72 bytes)."),
-});
+    .superRefine((value, ctx) => {
+      // Não executa os demais requisitos se a senha estiver vazia
+      if (value.length === 0) {
+        ctx.addIssue ({
+          code: "custom",
+          message: "Informe a senha.",
+        });
+
+        return;
+      }
+      
+      const requirements = [
+        {
+          condition: value.length >= 8,
+          message: "A senha precisa ter pelo menos 8 caracteres.",
+        },
+        {
+          condition: /[a-z]/.test(value),
+          message: "A senha precisa conter pelo menos uma letra minúscula.",
+        },
+        {
+          condition: /[A-Z]/.test(value),
+          message: "A senha precisa conter pelo menos uma letra maiúscula.", 
+        },
+        {
+          condition: /[0-9]/.test(value),
+          message: "A senha precisa conter pelo menos um número.",
+        },
+        {
+          condition: /[^A-Za-z0-9]/.test(value),
+          message: "A senha precisa ter pelo menos um caractere especial.",
+        },
+        {
+          condition: Buffer.byteLength(value, "utf8") <= 72,
+          message: "A senha é longa demais (máximo de 72 bytes).",
+        },
+      ];
+
+      for (const requirement of requirements){
+        if (!requirement.condition) {
+          ctx.addIssue({
+            code: "custom",
+            message: requirement.message,
+          });
+        }
+      }
+    }),
+  });
 
 export const loginSchema = z.object({
   email,
