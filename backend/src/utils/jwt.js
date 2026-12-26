@@ -5,8 +5,8 @@ import env from "../config/env.js";
 const ALGORITHM = "HS256";
 const ISSUER = "NextWaves";
 
-export function signAccessToken(userId) {
-  return jwt.sign({}, env.jwtSecret, {
+export function signAccessToken(userId, tokenVersion) {
+  return jwt.sign({ tv: tokenVersion }, env.jwtSecret, {
     algorithm: ALGORITHM,
     issuer: ISSUER,
     subject: userId, // claim padrão "sub"
@@ -21,8 +21,8 @@ export function verifyAccessToken(token) {
     issuer: ISSUER,
   });
 
-  if (typeof payload.sub !== "string") {
-    throw new Error("Token sem identificador de usuário.");
+  if (typeof payload.sub !== "string" || !Number.isInteger(payload.tv)) {
+    throw new Error("Token incompleto.");
   }
 
   return payload;

@@ -1,0 +1,55 @@
+@base = http://localhost:3000/api
+@email = etapa1@email.com
+
+### 1. Login -> 200
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "Senha_segura1" }
+
+### 2. Senha atual errada -> 400 INVALID_CURRENT_PASSWORD
+PATCH {{base}}/users/me/password
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "Errada_123", "newPassword": "Nova_senha1" }
+
+### 3. Nova senha fraca -> 400 VALIDATION_ERROR
+PATCH {{base}}/users/me/password
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "Senha_segura1", "newPassword": "abc" }
+
+### 4. Troca válida -> 200 com novo accessToken
+# @name troca
+PATCH {{base}}/users/me/password
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "Senha_segura1", "newPassword": "Nova_senha1" }
+
+### 5. Token antigo -> 401
+GET {{base}}/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 6. Token novo -> 200
+GET {{base}}/auth/me
+Authorization: Bearer {{troca.response.body.accessToken}}
+
+### 7. Tarefas continuam funcionando -> 200
+GET {{base}}/tasks
+Authorization: Bearer {{troca.response.body.accessToken}}
+
+### 8. Senha antiga -> 401
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "Senha_segura1" }
+
+### 9. Senha nova -> 200
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "Nova_senha1" }

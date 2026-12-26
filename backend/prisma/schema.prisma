@@ -13,7 +13,8 @@ model User {
   username     String?  @unique
   email        String   @unique
   passwordHash String   @map("password_hash")
-  emailVerifiedAt DateTime?   @map("email_verified_at") 
+  emailVerifiedAt DateTime?   @map("email_verified_at")
+  tokenVersion Int @default(0) @map("token_version") 
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
   tasks        Task[]

@@ -82,21 +82,20 @@ export async function login({ email, password }) {
     select: {
       ...publicUserFields,
       passwordHash: true,
+      tokenVersion: true, // novo
     },
   });
 
-  // Sempre compara (com hash falso se o usuário não existir).
+  // Continua igual: sempre compara a senha.
   const matches = await comparePassword(
     password,
     user?.passwordHash ?? DUMMY_HASH
   );
 
-  // Mesma mensagem para email inexistente e senha errada.
   if (!user || !matches) {
     throw new AppError(401, "UNAUTHORIZED", "Credenciais inválidas");
   }
 
-  // Impede login de contas que ainda não confirmaram o email.
   if (!user.emailVerifiedAt) {
     throw new AppError(
       403,
@@ -105,11 +104,12 @@ export async function login({ email, password }) {
     );
   }
 
-  const { passwordHash, ...authenticatedUser } = user;
+  // Alterado: separa também o tokenVersion, para não ir na resposta.
+  const { passwordHash, tokenVersion, ...authenticatedUser } = user;
 
   return {
     user: toPublicUser(authenticatedUser),
-    accessToken: signAccessToken(user.id),
+    accessToken: signAccessToken(user.id, tokenVersion), // alterado
   };
 }
 

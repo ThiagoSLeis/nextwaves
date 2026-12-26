@@ -4,6 +4,11 @@ import * as usersController from "../controllers/usersController.js";
 import { authenticate } from "../middlewares/authenticate.js";
 import { validate } from "../middlewares/validate.js";
 import { updateNameSchema } from "../validators/userSchemas.js";
+import { changePasswordLimiter } from "../middlewares/rateLimit.js";
+import {
+  changePasswordSchema,
+  updateNameSchema,
+} from "../validators/userSchemas.js";
 
 const router = Router();
 
@@ -12,6 +17,14 @@ router.patch(
   authenticate,
   validate({ body: updateNameSchema }),
   usersController.updateName
+);
+
+router.patch(
+  "/me/password",
+  changePasswordLimiter,
+  authenticate,
+  validate({ body: changePasswordSchema }),
+  usersController.changePassword
 );
 
 export default router;
