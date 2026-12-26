@@ -1,39 +1,16 @@
-
-import bcrypt from "bcrypt";
-
+import { comparePassword, hashPassword } from "../utils/password.js";
 import prisma from "../config/prisma.js";
 import { AppError } from "../utils/appError.js";
 import { signAccessToken } from "../utils/jwt.js";
+import { publicUserFields, toPublicUser } from "../utils/publicUser.js";
 import {
   generateVerificationToken,
   queueVerificationEmail,
 } from "./emailVerificationService.js";
 
-const SALT_ROUNDS = 12;
-
 // Usado quando o email não existe, para o login levar o mesmo tempo
 // e não revelar quais emails estão cadastrados.
-const DUMMY_HASH = await bcrypt.hash("senha-ficticia", SALT_ROUNDS);
-
-// Campos públicos do usuário.
-const publicUserFields = {
-  id: true,
-  name: true,
-  username: true,
-  email: true,
-  emailVerifiedAt: true,
-};
-
-// Converte emailVerifiedAt em um booleano para a resposta da API.
-function toPublicUser(user) {
-  const { emailVerifiedAt, ...publicUser } = user;
-
-  return {
-    ...publicUser,
-    emailVerified: Boolean(emailVerifiedAt),
-  };
-}
-
+const DUMMY_HASH = await hashPassword("senha-ficticia");
 const EMAIL_TAKEN = "Este email já está cadastrado.";
 const USERNAME_TAKEN = "Este username já está em uso.";
 
@@ -59,7 +36,7 @@ export async function register({ name, username, email, password }) {
       : conflict("username", USERNAME_TAKEN);
   }
 
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const passwordHash = await hashPassword(password);
 
   // Gera o token de confirmação antes de criar o usuário.
   const { token, tokenHash, expiresAt } = generateVerificationToken();
@@ -109,7 +86,7 @@ export async function login({ email, password }) {
   });
 
   // Sempre compara (com hash falso se o usuário não existir).
-  const matches = await bcrypt.compare(
+  const matches = await comparePassword(
     password,
     user?.passwordHash ?? DUMMY_HASH
   );

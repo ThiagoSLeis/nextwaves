@@ -1,5 +1,6 @@
 
-import crypto from "node:crypto";
+import { escapeHtml } from "../utils/escapeHTML.js";
+import { generateToken, hashToken } from "../utils/token.js"
 
 import env from "../config/env.js";
 import prisma from "../config/prisma.js";
@@ -9,27 +10,13 @@ import { sendMail } from "./emailService.js";
 const TTL_MS = env.email.verificationTtlHours * 60 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 
-// Transforma o token em um hash SHA-256.
-const hashToken = (token) =>
-  crypto.createHash("sha256").update(token).digest("hex");
-
-// Evita que caracteres especiais do nome sejam interpretados como HTML.
-const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
 /**
  * Gera um token aleatório e seguro.
  * O token original será enviado por email.
  * Apenas seu hash será armazenado no banco.
  */
 export function generateVerificationToken() {
-  const token = crypto.randomBytes(32).toString("base64url");
-
-  return {
-    token,
-    tokenHash: hashToken(token),
-    expiresAt: new Date(Date.now() + TTL_MS),
-  };
+  return generateToken(TTL_MS)
 }
 
 /**

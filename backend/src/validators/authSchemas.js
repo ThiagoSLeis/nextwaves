@@ -1,7 +1,6 @@
-
 import { z } from "zod";
 
-const email = z
+export const email = z
   .string({ message: "Informe o email." })
   .trim()
   .toLowerCase()
@@ -24,62 +23,67 @@ const username = z.preprocess(
     .optional()
 );
 
-export const registerSchema = z.object({
-  name: z
-    .string({ message: "Informe o nome." })
-    .trim()
-    .min(2, "O nome precisa ter pelo menos 2 caracteres.")
-    .max(80, "O nome pode ter no máximo 80 caracteres."),
-  username,
-  email,
-  password: z
-    .string({ message: "Informe a senha." })
-    .superRefine((value, ctx) => {
-      if (value.length === 0) {
+export const name = z
+  .string({ message: "Informe o nome." })
+  .trim()
+  .min(2, "O nome precisa ter pelo menos 2 caracteres.")
+  .max(80, "O nome pode ter no máximo 80 caracteres.");
+
+// Regras de força: usadas no cadastro e na nova senha.
+export const password = z
+  .string({ message: "Informe a senha." })
+  .superRefine((value, ctx) => {
+    if (value.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Informe a senha.",
+      });
+
+      return;
+    }
+
+    const requirements = [
+      {
+        condition: value.length >= 8,
+        message: "A senha precisa ter pelo menos 8 caracteres.",
+      },
+      {
+        condition: /[a-z]/.test(value),
+        message: "A senha precisa conter pelo menos uma letra minúscula.",
+      },
+      {
+        condition: /[A-Z]/.test(value),
+        message: "A senha precisa conter pelo menos uma letra maiúscula.",
+      },
+      {
+        condition: /[0-9]/.test(value),
+        message: "A senha precisa conter pelo menos um número.",
+      },
+      {
+        condition: /[^A-Za-z0-9]/.test(value),
+        message: "A senha precisa ter pelo menos um caractere especial.",
+      },
+      {
+        condition: Buffer.byteLength(value, "utf8") <= 72,
+        message: "A senha é longa demais (máximo de 72 bytes).",
+      },
+    ];
+
+    for (const requirement of requirements) {
+      if (!requirement.condition) {
         ctx.addIssue({
           code: "custom",
-          message: "Informe a senha.",
+          message: requirement.message,
         });
-
-        return;
       }
+    }
+  });
 
-      const requirements = [
-        {
-          condition: value.length >= 8,
-          message: "A senha precisa ter pelo menos 8 caracteres.",
-        },
-        {
-          condition: /[a-z]/.test(value),
-          message: "A senha precisa conter pelo menos uma letra minúscula.",
-        },
-        {
-          condition: /[A-Z]/.test(value),
-          message: "A senha precisa conter pelo menos uma letra maiúscula.",
-        },
-        {
-          condition: /[0-9]/.test(value),
-          message: "A senha precisa conter pelo menos um número.",
-        },
-        {
-          condition: /[^A-Za-z0-9]/.test(value),
-          message: "A senha precisa ter pelo menos um caractere especial.",
-        },
-        {
-          condition: Buffer.byteLength(value, "utf8") <= 72,
-          message: "A senha é longa demais (máximo de 72 bytes).",
-        },
-      ];
-
-      for (const requirement of requirements) {
-        if (!requirement.condition) {
-          ctx.addIssue({
-            code: "custom",
-            message: requirement.message,
-          });
-        }
-      }
-    }),
+export const registerSchema = z.object({
+  name,
+  username,
+  email,
+  password,
 });
 
 export const loginSchema = z.object({

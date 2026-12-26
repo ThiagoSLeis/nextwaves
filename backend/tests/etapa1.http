@@ -1,0 +1,62 @@
+@base = http://localhost:3000/api
+@email = etapa1@email.com
+@senha = Senha_segura1
+
+### 1. Dados inválidos -> 400 VALIDATION_ERROR
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "A", "email": "invalido", "password": "abc" }
+
+### 2. Cadastro -> 201 e link no console (guarde o token 1)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Teste", "email": "{{email}}", "password": "{{senha}}" }
+
+### 3. Email repetido -> 409 EMAIL_ALREADY_EXISTS
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Teste", "email": "{{email}}", "password": "{{senha}}" }
+
+### 4. Login sem confirmar -> 403 EMAIL_NOT_VERIFIED
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{senha}}" }
+
+### 5. Espere 60 s após o cadastro -> 200 e novo link (token 2)
+POST {{base}}/auth/resend-verification
+Content-Type: application/json
+
+{ "email": "{{email}}" }
+
+### 6. Token 1 -> 400 INVALID_TOKEN
+POST {{base}}/auth/verify-email
+Content-Type: application/json
+
+{ "token": "COLE_O_TOKEN_1" }
+
+### 7. Token 2 -> 200 (execute de novo: 400 INVALID_TOKEN)
+POST {{base}}/auth/verify-email
+Content-Type: application/json
+
+{ "token": "COLE_O_TOKEN_2" }
+
+### 8. Senha errada -> 401
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "Errada_123" }
+
+### 9. Login correto -> 200
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{senha}}" }
+
+### 10. Perfil -> 200, com emailVerified true e sem passwordHash
+GET {{base}}/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
