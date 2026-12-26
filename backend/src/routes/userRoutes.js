@@ -3,7 +3,6 @@ import { Router } from "express";
 import * as usersController from "../controllers/usersController.js";
 import { authenticate } from "../middlewares/authenticate.js";
 import { validate } from "../middlewares/validate.js";
-import { updateNameSchema } from "../validators/userSchemas.js";
 import { changePasswordLimiter } from "../middlewares/rateLimit.js";
 import {
   changePasswordSchema,
