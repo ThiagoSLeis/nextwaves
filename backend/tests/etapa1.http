@@ -60,3 +60,30 @@ Content-Type: application/json
 ### 10. Perfil -> 200, com emailVerified true e sem passwordHash
 GET {{base}}/auth/me
 Authorization: Bearer {{login.response.body.accessToken}}
+
+### 11. Alterar nome -> 200
+PATCH {{base}}/users/me
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Novo Nome" }
+
+### 12. Campo proibido -> 400 "Campo não permitido."
+PATCH {{base}}/users/me
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Outro", "email": "outro@email.com" }
+
+### 13. Nome curto -> 400
+PATCH {{base}}/users/me
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "A" }
+
+### 14. Sem token -> 401
+PATCH {{base}}/users/me
+Content-Type: application/json
+
+{ "name": "Novo Nome" }
