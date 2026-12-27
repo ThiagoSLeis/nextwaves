@@ -35,6 +35,7 @@ const schema = z
       .positive()
       .default(24),
 
+    EMAIL_CHANGE_TTL_HOURS: z.coerce.number().int().positive().default(1),  
     RESEND_API_KEY: z.string().default(""),
   })
   .superRefine((data, ctx) => {
@@ -93,7 +94,6 @@ export default {
     driver: e.EMAIL_DRIVER,
     from: e.EMAIL_FROM,
     verificationTtlHours: e.EMAIL_VERIFICATION_TTL_HOURS,
-    EMAIL_CHANGE_TTL_HOURS: z.coerce.number().int().positive().default(1),
     emailChangeTtlHours: e.EMAIL_CHANGE_TTL_HOURS,
     resendApiKey: e.RESEND_API_KEY,
   },
