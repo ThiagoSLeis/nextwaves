@@ -39,7 +39,7 @@ function queueConfirmationEmail(user, newEmail, token) {
   });
 }
 
-export async function requestEmailChange(userId, {newEmail, currentPassword}) {
+export async function requestEmailChange(userId, { newEmail, currentPassword }) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -55,8 +55,8 @@ export async function requestEmailChange(userId, {newEmail, currentPassword}) {
   }
 
   if (!(await comparePassword(currentPassword, user.passwordHash))) {
-  throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Senha atual incorreta.");
-}
+    throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Senha atual incorreta.");
+  }
 
   if (newEmail === user.email) {
     throw new AppError(400, "SAME_EMAIL", "Informe um email diferente do atual.");
@@ -138,6 +138,11 @@ export async function confirmEmailChange(token) {
       });
 
       if (count === 0) throw invalid();
+
+      // Links de senha enviados ao email antigo deixam de valer.
+      await tx.passwordResetToken.deleteMany({
+        where: { userId: record.userId },
+      });
 
       return tx.user.update({
         where: { id: record.userId },

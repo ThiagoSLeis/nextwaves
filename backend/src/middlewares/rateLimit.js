@@ -81,3 +81,17 @@ export const deleteAccountLimiter = rateLimit({
   skipSuccessfulRequests: true,
   message: tooMany("Muitas tentativas. Tente novamente em alguns minutos."),
 });
+
+export const forgotPasswordLimiter = rateLimit({
+  ...defaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: tooMany("Muitas solicitações. Tente novamente mais tarde."),
+});
+
+export const resetPasswordLimiter = rateLimit({
+  ...defaults,
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: tooMany("Muitas tentativas. Tente novamente mais tarde."),
+});

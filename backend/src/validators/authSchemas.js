@@ -110,3 +110,9 @@ export const verifyEmailSchema = z.object({
 export const resendVerificationSchema = z.object({
   email,
 });
+
+export const forgotPasswordSchema = z.object({ email }).strict();
+
+export const resetPasswordSchema = z
+  .object({ token: verifyEmailSchema.shape.token, newPassword: password })
+  .strict();

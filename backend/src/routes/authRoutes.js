@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import * as authController from "../controllers/authController.js";
@@ -9,6 +8,8 @@ import {
   registerLimiter,
   verifyEmailLimiter,
   resendVerificationLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
 } from "../middlewares/rateLimit.js";
 
 import { validate } from "../middlewares/validate.js";
@@ -18,6 +19,8 @@ import {
   registerSchema,
   verifyEmailSchema,
   resendVerificationSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } from "../validators/authSchemas.js";
 
 const router = Router();
@@ -52,6 +55,22 @@ router.post(
   resendVerificationLimiter,
   validate({ body: resendVerificationSchema }),
   authController.resendVerification
+);
+
+// Envia o link de redefinição de senha.
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  validate({ body: forgotPasswordSchema }),
+  authController.forgotPassword
+);
+
+// Cria a nova senha usando o token do link.
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  validate({ body: resetPasswordSchema }),
+  authController.resetPassword
 );
 
 export default router;
