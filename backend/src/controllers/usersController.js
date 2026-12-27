@@ -32,3 +32,9 @@ export const confirmEmailChange = asyncHandler(async (req, res) => {
     message: "Email alterado com sucesso. Faça login novamente.",
   });
 });
+
+export const deleteAccount = asyncHandler(async (req, res) => {
+  await usersService.deleteAccount(req.user.id, req.valid.body.currentPassword);
+
+  res.status(204).end();
+});

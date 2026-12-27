@@ -57,3 +57,30 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
     throw err;
   }
 }
+
+export async function deleteAccount(userId, currentPassword) {
+  const expired = () =>
+    new AppError(401, "UNAUTHORIZED", "Sessão expirada. Faça login novamente.");
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true },
+  });
+
+  if (!user) throw expired();
+
+  if (!(await comparePassword(currentPassword, user.passwordHash))) {
+    throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Senha atual incorreta.");
+  }
+
+  try {
+    // Só exclui se a senha não mudou desde a verificação.
+    await prisma.user.delete({
+      where: { id: userId, passwordHash: user.passwordHash },
+      select: { id: true },
+    });
+  } catch (err) {
+    if (err.code === "P2025") throw expired();
+    throw err;
+  }
+}

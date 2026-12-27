@@ -42,4 +42,12 @@ router.post(
   usersController.confirmEmailChange
 );
 
+router.delete(
+  "/me",
+  deleteAccountLimiter,
+  authenticate,
+  validate({ body: deleteAccountSchema }),
+  usersController.deleteAccount
+);
+
 export default router;
