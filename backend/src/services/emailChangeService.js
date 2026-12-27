@@ -2,7 +2,7 @@ import env from "../config/env.js";
 import prisma from "../config/prisma.js";
 import { AppError } from "../utils/appError.js";
 import { escapeHtml } from "../utils/escapeHtml.js";
-import { generateToken } from "../utils/token.js";
+import { generateToken, hashToken } from "../utils/token.js";
 import { sendMail } from "./emailService.js";
 
 const TTL_MS = env.email.emailChangeTtlHours * 60 * 60 * 1000;
@@ -86,4 +86,74 @@ export async function requestEmailChange(userId, newEmail) {
   });
 
   queueConfirmationEmail(user, newEmail, token);
+}
+
+// Enviado ao email NOVO, apenas como aviso.
+function queueChangedNotice(user) {
+  sendMail({
+    to: user.email,
+    subject: "Seu email foi alterado",
+    text: `Olá, ${user.name}!\n\nEste agora é o email da sua conta no NextWaves.`,
+    html:
+      `<p>Olá, ${escapeHtml(user.name)}!</p>` +
+      `<p>Este agora é o email da sua conta no NextWaves.</p>`,
+  }).catch((err) => {
+    console.error("Falha ao enviar aviso de troca:", err.message);
+  });
+}
+
+export async function confirmEmailChange(token) {
+  const invalid = () =>
+    new AppError(400, "INVALID_TOKEN", "Link inválido ou já utilizado.");
+
+  const tokenHash = hashToken(token);
+
+  const record = await prisma.emailChangeToken.findUnique({
+    where: { tokenHash },
+  });
+
+  if (!record) throw invalid();
+
+  if (record.expiresAt <= new Date()) {
+    throw new AppError(
+      400,
+      "TOKEN_EXPIRED",
+      "O link expirou. Faça uma nova solicitação."
+    );
+  }
+
+  let user;
+
+  try {
+    user = await prisma.$transaction(async (tx) => {
+      // Uso único. O hash é conferido porque um novo pedido reutiliza o id.
+      const { count } = await tx.emailChangeToken.deleteMany({
+        where: { id: record.id, tokenHash },
+      });
+
+      if (count === 0) throw invalid();
+
+      return tx.user.update({
+        where: { id: record.userId },
+        data: {
+          email: record.newEmail,
+          tokenVersion: { increment: 1 }, // encerra as sessões antigas
+        },
+        select: { name: true, email: true },
+      });
+    });
+  } catch (err) {
+    // Outra conta cadastrou o email depois da solicitação.
+    if (err.code === "P2002") {
+      throw new AppError(
+        409,
+        "EMAIL_ALREADY_EXISTS",
+        "Este email já está cadastrado."
+      );
+    }
+
+    throw err;
+  }
+
+  queueChangedNotice(user);
 }

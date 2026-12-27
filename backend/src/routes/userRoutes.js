@@ -2,11 +2,18 @@ import { Router } from "express";
 
 import * as usersController from "../controllers/usersController.js";
 import { authenticate } from "../middlewares/authenticate.js";
+import {
+  changePasswordLimiter,
+  confirmEmailChangeLimiter,
+  deleteAccountLimiter,
+  emailChangeLimiter,
+} from "../middlewares/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
-import { changePasswordLimiter, emailChangeLimiter } from "../middlewares/rateLimit.js";
-import { requestEmailChangeSchema } from "../validators/userSchemas.js";
 import {
   changePasswordSchema,
+  confirmEmailChangeSchema,
+  deleteAccountSchema,
+  requestEmailChangeSchema,
   updateNameSchema,
 } from "../validators/userSchemas.js";
 

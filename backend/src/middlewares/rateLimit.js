@@ -64,7 +64,7 @@ export const emailChangeLimiter = rateLimit ({
   ...defaults,
   windowMs: 60 * 60 * 1000,
   limit: 10,
-  message: tooMany(" Muitas solicitações, Tente novamente mais tarde."),
+  message: tooMany("Muitas solicitações, Tente novamente mais tarde."),
 });
 
 export const confirmEmailChangeLimiter = rateLimit({
