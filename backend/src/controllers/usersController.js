@@ -24,3 +24,11 @@ export const changePassword = asyncHandler(async (req, res) => {
 
   res.status(200).json({ message: "Senha alterada com sucesso.", accessToken });
 });
+
+export const confirmEmailChange = asyncHandler(async (req, res) => {
+  await emailChangeService.confirmEmailChange(req.valid.body.token);
+
+  res.status(200).json({
+    message: "Email alterado com sucesso. Faça login novamente.",
+  });
+});

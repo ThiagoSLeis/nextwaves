@@ -35,4 +35,11 @@ router.post(
   usersController.requestEmailChange
 );
 
+router.post(
+  "/me/email-change/confirm",
+  confirmEmailChangeLimiter,
+  validate({ body: confirmEmailChangeSchema }),
+  usersController.confirmEmailChange
+);
+
 export default router;

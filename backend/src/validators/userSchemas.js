@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { email, loginSchema, name, password } from "./authSchemas.js";
+import { email, loginSchema, name, password, verifyEmailSchema } from "./authSchemas.js";
 
 export const updateNameSchema = z.object({ name }).strict();
 
@@ -12,3 +12,5 @@ export const changePasswordSchema = z
     newPassword: password,
   })
   .strict();
+
+export const confirmEmailChangeSchema = verifyEmailSchema;

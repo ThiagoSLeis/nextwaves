@@ -39,15 +39,16 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
 
   const passwordHash = await hashPassword(newPassword);
 
-   try {
+  try {
     // As duas operações acontecem juntas ou nenhuma acontece.
-    const [{ tokenVersion }] = await prisma.$transaction([
+    // Mesma ordem da confirmação de email (evita deadlock).
+    const [, { tokenVersion }] = await prisma.$transaction([
+      prisma.emailChangeToken.deleteMany({ where: { userId } }),
       prisma.user.update({
         where: { id: userId, passwordHash: user.passwordHash },
         data: { passwordHash, tokenVersion: { increment: 1 } },
         select: { tokenVersion: true },
       }),
-      prisma.emailChangeToken.deleteMany({ where: { userId } }),
     ]);
 
     return signAccessToken(userId, tokenVersion);
