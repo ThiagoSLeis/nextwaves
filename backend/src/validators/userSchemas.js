@@ -17,7 +17,12 @@ export const changePasswordSchema = z
   })
   .strict();
 
-export const requestEmailChangeSchema = z.object({ newEmail: email }).strict();
+export const requestEmailChangeSchema = z
+  .object({
+    newEmail: email,
+    currentPassword: loginSchema.shape.password,
+  })
+  .strict();
 
 export const confirmEmailChangeSchema = verifyEmailSchema;
 

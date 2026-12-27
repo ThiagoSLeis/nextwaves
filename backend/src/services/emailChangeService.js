@@ -4,6 +4,7 @@ import { AppError } from "../utils/appError.js";
 import { escapeHtml } from "../utils/escapeHtml.js";
 import { generateToken, hashToken } from "../utils/token.js";
 import { sendMail } from "./emailService.js";
+import { comparePassword } from "../utils/password.js";
 
 const TTL_MS = env.email.emailChangeTtlHours * 60 * 60 * 1000;
 const COOLDOWN_MS = 60 * 1000;
@@ -38,12 +39,13 @@ function queueConfirmationEmail(user, newEmail, token) {
   });
 }
 
-export async function requestEmailChange(userId, newEmail) {
+export async function requestEmailChange(userId, {newEmail, currentPassword}) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       name: true,
       email: true,
+      passwordHash: true,
       emailChangeToken: { select: { createdAt: true } },
     },
   });
@@ -51,6 +53,10 @@ export async function requestEmailChange(userId, newEmail) {
   if (!user) {
     throw new AppError(401, "UNAUTHORIZED", "Usuário não encontrado.");
   }
+
+  if (!(await comparePassword(currentPassword, user.passwordHash))) {
+  throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Senha atual incorreta.");
+}
 
   if (newEmail === user.email) {
     throw new AppError(400, "SAME_EMAIL", "Informe um email diferente do atual.");

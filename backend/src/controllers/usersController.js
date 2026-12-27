@@ -3,7 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import * as emailChangeService from "../services/emailChangeService.js";
 
 export const requestEmailChange = asyncHandler(async (req, res) => {
-  await emailChangeService.requestEmailChange(req.user.id, req.valid.body.newEmail);
+  await emailChangeService.requestEmailChange(req.user.id, req.valid.body);
 
   res.status(200).json({
     message: "Enviamos um link de confirmação para o seu email atual.",
