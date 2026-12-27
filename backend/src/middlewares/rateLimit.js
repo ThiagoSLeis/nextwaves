@@ -59,3 +59,10 @@ export const changePasswordLimiter = rateLimit({
   skipSuccessfulRequests: true,
   message: tooMany("Muitas tentativas. Tente novamente em alguns minutos."),
 });
+
+export const emailChangeLimiter = rateLimit ({
+  ...defaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: tooMany(" Muitas solicitações, Tente novamente mais tarde."),
+})

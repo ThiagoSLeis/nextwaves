@@ -1,5 +1,5 @@
 
-import { escapeHtml } from "../utils/escapeHTML.js";
+import { escapeHtml } from "../utils/escapeHtml.js";
 import { generateToken, hashToken } from "../utils/token.js"
 
 import env from "../config/env.js";

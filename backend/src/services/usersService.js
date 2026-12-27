@@ -39,15 +39,17 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
 
   const passwordHash = await hashPassword(newPassword);
 
-  try {
-    // O filtro por passwordHash impede duas trocas simultâneas.
-    const { tokenVersion } = await prisma.user.update({
-      where: { id: userId, passwordHash: user.passwordHash },
-      data: { passwordHash, tokenVersion: { increment: 1 } },
-      select: { tokenVersion: true },
-    });
+   try {
+    // As duas operações acontecem juntas ou nenhuma acontece.
+    const [{ tokenVersion }] = await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId, passwordHash: user.passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+        select: { tokenVersion: true },
+      }),
+      prisma.emailChangeToken.deleteMany({ where: { userId } }),
+    ]);
 
-    // Novo token para a sessão atual continuar válida.
     return signAccessToken(userId, tokenVersion);
   } catch (err) {
     if (err.code === "P2025") throw expired();

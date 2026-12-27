@@ -1,5 +1,14 @@
 import * as usersService from "../services/usersService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import * as emailChangeService from "../services/emailChangeService.js";
+
+export const requestEmailChange = asyncHandler(async (req, res) => {
+  await emailChangeService.requestEmailChange(req.user.id, req.valid.body.newEmail);
+
+  res.status(200).json({
+    message: "Enviamos um link de confirmação para o seu email atual.",
+  });
+});
 
 export const updateName = asyncHandler(async (req, res) => {
   const user = await usersService.updateName(req.user.id, req.valid.body);

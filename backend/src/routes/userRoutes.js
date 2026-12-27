@@ -3,7 +3,8 @@ import { Router } from "express";
 import * as usersController from "../controllers/usersController.js";
 import { authenticate } from "../middlewares/authenticate.js";
 import { validate } from "../middlewares/validate.js";
-import { changePasswordLimiter } from "../middlewares/rateLimit.js";
+import { changePasswordLimiter, emailChangeLimiter } from "../middlewares/rateLimit.js";
+import { requestEmailChangeSchema } from "../validators/userSchemas.js";
 import {
   changePasswordSchema,
   updateNameSchema,
@@ -24,6 +25,14 @@ router.patch(
   authenticate,
   validate({ body: changePasswordSchema }),
   usersController.changePassword
+);
+
+router.post(
+  "/me/email-change",
+  emailChangeLimiter,
+  authenticate,
+  validate({ body: requestEmailChangeSchema }),
+  usersController.requestEmailChange
 );
 
 export default router;
