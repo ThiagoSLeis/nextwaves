@@ -1,0 +1,7 @@
+.login-form > .btn,
+.login-unverified > .btn { width: 100%; }
+.login-form input { scroll-margin-block: 6rem; }
+.login-forgot { display: flex; justify-content: flex-end; margin: -.6rem 0 .75rem; }
+.login-unverified { margin-bottom: 1.25rem; }
+.login-unverified > .alert:last-child { margin: .75rem 0 0; }
+.login-register { margin: 1rem 0 0; }

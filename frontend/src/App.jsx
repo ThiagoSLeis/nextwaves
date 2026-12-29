@@ -3,6 +3,7 @@ import { useAuth } from './context/AuthContext.jsx';
 import { Alert, Spinner } from './components/Feedback.jsx';
 import Button from './components/Button.jsx';
 import AuthLayout from './components/AuthLayout.jsx';
+import Login from './pages/Login.jsx';
 import { PublicPage, PrivatePage } from './pages/Placeholder.jsx';
 
 function Guard({ guest = false }) {
@@ -27,7 +28,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Guard guest />}>
-        <Route path="/login" element={<PublicPage key="login" title="Entrar" />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<PublicPage key="register" title="Criar conta" />} />
         <Route path="/forgot-password" element={<PublicPage key="forgot" title="Recuperar senha" />} />
       </Route>

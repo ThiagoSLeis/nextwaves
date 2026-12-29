@@ -14,6 +14,12 @@ export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const toast = useToast();
 
+  const signIn = useCallback((token, userData) => {
+    setToken(token);
+    setUser(userData);
+    setStatus('authenticated');
+  }, []);
+
   const signOut = useCallback(() => {
     clearToken();
     setUser(null);
@@ -43,8 +49,6 @@ export function AuthProvider({ children }) {
   }, [signOut, toast, navigate]);
 
   useEffect(() => { if (getToken()) validate(); }, [validate]);
-
-  const signIn = (token) => { setToken(token); return validate(); };
 
   return (
     <AuthContext.Provider value={{ user, status, error, signIn, signOut, retry: validate }}>

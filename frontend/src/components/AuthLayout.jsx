@@ -5,8 +5,8 @@ export default function AuthLayout({ title, children }) {
   return (
     <div className="auth">
       <div className="auth-theme"><ThemeToggle /></div>
-      <Logo />
       <main className="card">
+        <Logo />
         <h1>{title}</h1>
         <div className="divider" aria-hidden="true">✦</div>
         {children}
